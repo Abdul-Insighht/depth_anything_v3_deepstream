@@ -1,0 +1,110 @@
+#include "pipeline_builder.h"
+#include <iostream>
+#include <sstream>
+
+std::string PipelineBuilder::build_source_branch() {
+    std::stringstream ss;
+
+    switch (config.pipeline.source_type) {
+        case SourceType::CAMERA:
+            ss << "v4l2src device=" << config.pipeline.source_uri << " ! "
+               << "videoconvert ! "
+               << "videorate ! "
+               << "video/x-raw,format=RGBA,framerate=" << config.pipeline.framerate << "/1 ! "
+               << "nvvideoconvert ! "
+               << "video/x-raw(memory:NVMM),format=NV12 ! "
+               << "queue ! mux.sink_0 ";
+            break;
+
+        case SourceType::FILE:
+            ss << "nvurisrcbin uri=file://" << config.pipeline.source_uri
+               << " disable-audio=true"
+               << " ! mux.sink_0 ";
+            break;
+
+        case SourceType::RTSP:
+            ss << "nvurisrcbin uri=" << config.pipeline.source_uri
+               << " latency=200"
+               << " rtsp-reconnect-interval=30"
+               << " rtsp-reconnect-attempts=-1"
+               << " disable-audio=true"
+               << " ! queue ! "
+               << "nvvideoconvert ! video/x-raw(memory:NVMM),format=NV12 ! "
+               << "queue ! mux.sink_0 ";
+            break;
+
+        case SourceType::URI:
+            ss << "nvurisrcbin uri=" << config.pipeline.source_uri
+               << " disable-audio=true "
+               << "! queue ! "
+               << "nvvideoconvert ! video/x-raw(memory:NVMM),format=NV12 ! "
+               << "queue ! mux.sink_0 ";
+            break;
+    }
+
+    return ss.str();
+}
+
+std::string PipelineBuilder::build_muxer_config() {
+    std::stringstream ss;
+    ss << "nvstreammux name=mux "
+       << "batch-size=" << config.pipeline.batch_size << " "
+       << "width=" << config.pipeline.width << " "
+       << "height=" << config.pipeline.height << " "
+       << "live-source=" << config.pipeline.live_source << " "
+       << "batched-push-timeout=" << config.pipeline.batched_push_timeout << " ! ";
+    return ss.str();
+}
+
+// Single-head pipeline: mux output → DA V3 inference → display.
+// No tee needed (single task, no shared backbone).
+std::string PipelineBuilder::build_inference_and_sink() {
+    std::stringstream ss;
+    ss << "nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
+       << "nvvideoconvert ! "
+       << "video/x-raw(memory:NVMM),format=NV12 ! "
+       << "nveglglessink sync=" << (config.pipeline.live_source ? "false" : "true");
+    return ss.str();
+}
+
+std::string PipelineBuilder::build_pipeline_description() {
+    std::stringstream ss;
+    ss << build_source_branch()
+       << build_muxer_config()
+       << build_inference_and_sink();
+    return ss.str();
+}
+
+GstElement* PipelineBuilder::create_pipeline(GError** error) {
+    std::string pipeline_desc = build_pipeline_description();
+    return gst_parse_launch(pipeline_desc.c_str(), error);
+}
+
+bool PipelineProbeAttacher::attach_probe_to_element(
+    GstElement* pipeline,
+    const char* element_name,
+    GstPadProbeCallback callback,
+    gpointer user_data,
+    GDestroyNotify destroy_notify,
+    bool attach_to_src)
+{
+    GstElement* element = gst_bin_get_by_name(GST_BIN(pipeline), element_name);
+    if (!element) {
+        std::cerr << "Could not find element named '" << element_name << "'\n";
+        return false;
+    }
+
+    const char* pad_name = attach_to_src ? "src" : "sink";
+    GstPad* pad = gst_element_get_static_pad(element, pad_name);
+    if (!pad) {
+        std::cerr << "Could not get " << pad_name << " pad of '" << element_name << "'\n";
+        gst_object_unref(element);
+        return false;
+    }
+
+    gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, callback, user_data, destroy_notify);
+    gst_object_unref(pad);
+    gst_object_unref(element);
+
+    return true;
+}

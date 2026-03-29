@@ -1,0 +1,23 @@
+# Build artifacts
+depth_anything_v3_deepstream/build/
+
+# TensorRT engine files (large, hardware-specific)
+*.engine
+*.trt
+
+# ONNX models (obtain via export script)
+*.onnx
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Debug output
+*.dot
+*.png

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Escarabajal"
+    given-names: "Rafael J."
+title: "depth_anything_v3_deepstream"
+date-released: 2026-03-30
+repository-code: "https://github.com/Raessan/depth_anything_v3_deepstream"
