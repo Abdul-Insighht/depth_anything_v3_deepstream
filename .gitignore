@@ -1,3 +1,6 @@
+# Third-party repos (cloned separately, not tracked)
+third_party/
+
 # Build artifacts
 depth_anything_v3_deepstream/build/
 
@@ -5,8 +8,8 @@ depth_anything_v3_deepstream/build/
 *.engine
 *.trt
 
-# ONNX models (obtain via export script)
-*.onnx
+# Exported models (ONNX + TRT engines — obtain via export/export.py)
+models/
 
 # Python
 __pycache__/

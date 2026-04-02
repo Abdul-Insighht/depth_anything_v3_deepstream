@@ -17,7 +17,6 @@ add_executable(depth_anything_v3_deepstream
     src/main.cpp
     src/probes/depth_probe.cpp
     src/pipeline/pipeline_builder.cpp
-    src/utils_cuda/depth.cu
     src/utils_cuda/depth_percentile.cu
 )
 

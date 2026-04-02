@@ -1,10 +1,9 @@
 [property]
 gie-unique-id=1
 
-# Exported via: python export.py --model-dir depth-anything/DA3METRIC-LARGE
-#               --height 504 --width 504 --opset 17 --device cpu
-onnx-file=/depth_anything_v3_deepstream/onnx/DA3METRIC-LARGE.onnx
-model-engine-file=/depth_anything_v3_deepstream/onnx/DA3METRIC-LARGE.onnx_b1_gpu0_fp16.engine
+# Model and engine files
+onnx-file=/depth_anything_v3_deepstream/models/DA3METRIC-LARGE.onnx
+model-engine-file=/depth_anything_v3_deepstream/models/DA3METRIC-LARGE.onnx_b1_gpu0_fp16.engine
 
 gpu-id=0
 batch-size=1
