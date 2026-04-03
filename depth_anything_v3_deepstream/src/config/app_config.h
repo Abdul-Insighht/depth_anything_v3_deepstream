@@ -6,6 +6,7 @@
 enum class SourceType {
     CAMERA,  // USB/V4L2 camera (e.g., /dev/video0)
     FILE,    // Video file (mp4, avi, etc.)
+    IMAGE,   // Single image (jpg, png, etc.)
     RTSP,    // RTSP stream
     URI      // Generic URI (http, file://, etc.)
 };

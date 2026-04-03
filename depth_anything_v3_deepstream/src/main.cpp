@@ -18,9 +18,10 @@ int main(int argc, char *argv[]) {
             std::string type = argv[++i];
             if      (type == "camera") app_config.pipeline.source_type = SourceType::CAMERA;
             else if (type == "file")   { app_config.pipeline.source_type = SourceType::FILE;  app_config.pipeline.live_source = 0; }
+            else if (type == "image")  { app_config.pipeline.source_type = SourceType::IMAGE; app_config.pipeline.live_source = 0; }
             else if (type == "rtsp")   app_config.pipeline.source_type = SourceType::RTSP;
             else if (type == "uri")    { app_config.pipeline.source_type = SourceType::URI;   app_config.pipeline.live_source = 0; }
-            else std::cerr << "Unknown source type: " << type << " (use: camera, file, rtsp, uri)\n";
+            else std::cerr << "Unknown source type: " << type << " (use: camera, file, image, rtsp, uri)\n";
         }
         else if (a == "--source-uri" && i + 1 < argc) {
             app_config.pipeline.source_uri = argv[++i];
@@ -38,10 +39,10 @@ int main(int argc, char *argv[]) {
         else if (a == "--dot-file" && i + 1 < argc) {
             app_config.debug.dot_file_path = argv[++i];
         }
-        else if (a == "-h" || a == "--help") {
+                else if (a == "-h" || a == "--help") {
             std::cout << "Usage: " << argv[0] << " [OPTIONS]\n\n"
                       << "Options:\n"
-                      << "  --source-type TYPE     Source type: camera, file, rtsp, uri (default: camera)\n"
+                      << "  --source-type TYPE     Source type: camera, file, image, rtsp, uri (default: camera)\n"
                       << "  --source-uri URI        Source URI (device path, file path, or stream URL)\n"
                       << "  --framerate FPS         Frame rate (default: 30)\n"
                       << "  --config PATH           DeepStream config file path\n"

@@ -22,6 +22,33 @@ std::string PipelineBuilder::build_source_branch() {
                << " ! mux.sink_0 ";
             break;
 
+        case SourceType::IMAGE: {
+            std::string uri = config.pipeline.source_uri;
+            std::string ext;
+            auto dot = uri.rfind('.');
+            if (dot != std::string::npos) {
+                ext = uri.substr(dot + 1);
+                for (auto& c : ext) c = std::tolower(c);
+            }
+            std::string decoder;
+            if      (ext == "jpg" || ext == "jpeg") decoder = "jpegdec";
+            else if (ext == "png")                  decoder = "pngdec";
+            else {
+                std::cerr << "[ERROR] Unsupported image format '." << ext
+                          << "'. Supported: jpg, jpeg, png\n";
+                break;
+            }
+            ss << "filesrc location=" << uri << " ! "
+               << decoder << " ! "
+               << "imagefreeze ! "
+               << "videoconvert ! "
+               << "video/x-raw,format=RGBA,framerate=1/1 ! "
+               << "nvvideoconvert ! "
+               << "video/x-raw(memory:NVMM),format=NV12 ! "
+               << "queue ! mux.sink_0 ";
+            break;
+        }
+
         case SourceType::RTSP:
             ss << "nvurisrcbin uri=" << config.pipeline.source_uri
                << " latency=200"

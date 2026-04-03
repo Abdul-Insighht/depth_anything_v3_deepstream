@@ -133,7 +133,7 @@ def export_onnx(
     api_model = load_model(Path(model_dir), device)
     print(f"Parameters: {sum(p.numel() for p in api_model.parameters()) / 1e6:.2f}M")
 
-    wrapper = DepthAnything3OnnxWrapper(api_model).to(device)
+    wrapper = DepthAnything3OnnxWrapper(api_model).to(device).float()
     dummy_input = torch.zeros(batch_size, 3, height, width, device=device)
 
     # Dry run to catch shape errors before the slow ONNX export
