@@ -80,17 +80,40 @@ std::string PipelineBuilder::build_muxer_config() {
        << "height=" << config.pipeline.height << " "
        << "live-source=" << config.pipeline.live_source << " "
        << "batched-push-timeout=" << config.pipeline.batched_push_timeout << " ! ";
+    if (config.pipeline.show_original)
+        ss << "tee name=t0 ";
     return ss.str();
 }
 
-// Single-head pipeline: mux output → DA V3 inference → display.
-// No tee needed (single task, no shared backbone).
 std::string PipelineBuilder::build_inference_and_sink() {
     std::stringstream ss;
-    ss << "nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
-       << "nvvideoconvert ! "
-       << "video/x-raw(memory:NVMM),format=NV12 ! "
-       << "nveglglessink sync=" << (config.pipeline.live_source ? "false" : "true");
+    const std::string sync = config.pipeline.live_source ? "false" : "true";
+
+    if (!config.pipeline.show_original) {
+        ss << "nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
+           << "nvvideoconvert name=depth_convert ! "
+           << "video/x-raw(memory:NVMM),format=NV12 ! "
+           << "nveglglessink sync=" << sync;
+    } else {
+        // Tiled display: original (left) + depth (right)
+        // compositor combines RGBA system-memory frames side by side,
+        // then nvvideoconvert brings the result back to NVMM for display.
+        // The NVMM→CPU→NVMM round-trip is acceptable for demo/recording mode.
+        const int W = config.pipeline.width;
+        const int H = config.pipeline.height;
+        ss << "compositor name=comp "
+           << "sink_0::xpos=0 sink_0::ypos=0 sink_0::width=" << W << " sink_0::height=" << H << " "
+           << "sink_1::xpos=" << W << " sink_1::ypos=0 sink_1::width=" << W << " sink_1::height=" << H << " ! "
+           << "video/x-raw,format=RGBA,width=" << (W * 2) << ",height=" << H << " ! "
+           << "nvvideoconvert ! video/x-raw(memory:NVMM),format=NV12 ! "
+           << "nveglglessink sync=" << sync << " "
+           // Original branch → left tile (NVMM→system RGBA)
+           << "t0. ! queue ! nvvideoconvert ! video/x-raw,format=RGBA ! comp.sink_0 "
+           // Depth branch → right tile
+           << "t0. ! nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
+           << "nvvideoconvert name=depth_convert ! video/x-raw(memory:NVMM),format=NV12 ! "
+           << "nvvideoconvert ! video/x-raw,format=RGBA ! comp.sink_1";
+    }
     return ss.str();
 }
 

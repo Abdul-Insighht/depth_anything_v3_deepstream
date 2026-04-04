@@ -20,6 +20,7 @@ struct PipelineConfig {
     int height = 504;
     int live_source = 1;
     int batched_push_timeout = 40000;
+    bool show_original = false;
 };
 
 // All nvinfer-related settings for the single depth model in the pipeline.

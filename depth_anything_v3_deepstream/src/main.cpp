@@ -39,16 +39,21 @@ int main(int argc, char *argv[]) {
         else if (a == "--dot-file" && i + 1 < argc) {
             app_config.debug.dot_file_path = argv[++i];
         }
-                else if (a == "-h" || a == "--help") {
+        else if (a == "--show-original" && i + 1 < argc) {
+            std::string val = argv[++i];
+            app_config.pipeline.show_original = (val == "true" || val == "1");
+        }
+        else if (a == "-h" || a == "--help") {
             std::cout << "Usage: " << argv[0] << " [OPTIONS]\n\n"
                       << "Options:\n"
-                      << "  --source-type TYPE     Source type: camera, file, image, rtsp, uri (default: camera)\n"
-                      << "  --source-uri URI        Source URI (device path, file path, or stream URL)\n"
-                      << "  --framerate FPS         Frame rate (default: 30)\n"
-                      << "  --config PATH           DeepStream config file path\n"
-                      << "  --debug [true|false]    Enable debug mode (default: false)\n"
-                      << "  --dot-file PATH         Path for pipeline DOT file\n"
-                      << "  -h, --help              Show this help message\n";
+                      << "  --source-type TYPE        Source type: camera, file, image, rtsp, uri (default: camera)\n"
+                      << "  --source-uri URI           Source URI (device path, file path, or stream URL)\n"
+                      << "  --framerate FPS            Frame rate (default: 30)\n"
+                      << "  --config PATH              DeepStream config file path\n"
+                      << "  --show-original [true|false]  Show original frame alongside depth (default: false)\n"
+                      << "  --debug [true|false]       Enable debug mode (default: false)\n"
+                      << "  --dot-file PATH            Path for pipeline DOT file\n"
+                      << "  -h, --help                 Show this help message\n";
             return 0;
         }
     }
