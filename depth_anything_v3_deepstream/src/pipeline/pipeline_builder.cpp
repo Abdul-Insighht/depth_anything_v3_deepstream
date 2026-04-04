@@ -91,28 +91,27 @@ std::string PipelineBuilder::build_inference_and_sink() {
 
     if (!config.pipeline.show_original) {
         ss << "nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
-           << "nvvideoconvert name=depth_convert ! "
-           << "video/x-raw(memory:NVMM),format=NV12 ! "
            << "nveglglessink sync=" << sync;
     } else {
-        // Tiled display: original (left) + depth (right)
-        // compositor combines RGBA system-memory frames side by side,
-        // then nvvideoconvert brings the result back to NVMM for display.
-        // The NVMM→CPU→NVMM round-trip is acceptable for demo/recording mode.
+        // nvvideoconvert before tilemux strips DeepStream batch metadata so
+        // nvstreammux can accept the frames as plain NVMM sources.
         const int W = config.pipeline.width;
         const int H = config.pipeline.height;
-        ss << "compositor name=comp "
-           << "sink_0::xpos=0 sink_0::ypos=0 sink_0::width=" << W << " sink_0::height=" << H << " "
-           << "sink_1::xpos=" << W << " sink_1::ypos=0 sink_1::width=" << W << " sink_1::height=" << H << " ! "
-           << "video/x-raw,format=RGBA,width=" << (W * 2) << ",height=" << H << " ! "
+        ss << "nvstreammux name=tilemux "
+           << "batch-size=2 "
+           << "width=" << W << " "
+           << "height=" << H << " "
+           << "live-source=" << config.pipeline.live_source << " "
+           << "batched-push-timeout=4000 ! "
+           << "nvmultistreamtiler rows=1 columns=2 "
+           << "width=" << (W * 2) << " height=" << H << " ! "
            << "nvvideoconvert ! video/x-raw(memory:NVMM),format=NV12 ! "
            << "nveglglessink sync=" << sync << " "
-           // Original branch → left tile (NVMM→system RGBA)
-           << "t0. ! queue ! nvvideoconvert ! video/x-raw,format=RGBA ! comp.sink_0 "
+           // Original branch → left tile
+           << "t0. ! queue ! nvvideoconvert ! video/x-raw(memory:NVMM),format=RGBA ! tilemux.sink_0 "
            // Depth branch → right tile
            << "t0. ! nvinfer name=depth_anything config-file-path=" << config.infer.config_path << " ! "
-           << "nvvideoconvert name=depth_convert ! video/x-raw(memory:NVMM),format=NV12 ! "
-           << "nvvideoconvert ! video/x-raw,format=RGBA ! comp.sink_1";
+           << "nvvideoconvert ! video/x-raw(memory:NVMM),format=RGBA ! tilemux.sink_1";
     }
     return ss.str();
 }
