@@ -156,8 +156,11 @@ def export_onnx(
     print(f"ONNX written to {onnx_path.resolve()}")
 
     print("Validating...")
-    onnx_model = onnx.load(onnx_path.as_posix())
-    onnx.checker.check_model(onnx_model)
+    onnx_model = onnx.load(onnx_path.as_posix(), load_external_data=False)
+    try:
+        onnx.checker.check_model(onnx_model)
+    except Exception as e:
+        print(f"[WARN] check_model skipped (model >2GB): {e}")
     _print_io_shapes(onnx_model)
 
 

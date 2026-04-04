@@ -65,15 +65,16 @@ Width must be divisible by **14** (DA3 patch size) and by **4** (DeepStream requ
 
 ## Models
 
-| Model | Params | Resolution | RoPE patch | Output |
-|---|---|---|---|---|
-| DA3METRIC-LARGE | 334M | 504×504 | No | metric depth |
-| DA3MONO-LARGE | 334M | 504×504 | No | relative depth |
-| DA3-SMALL | 34M | 504×504 | Yes | relative depth |
-| DA3-BASE | 135M | 504×504 | Yes | relative depth |
-| DA3-LARGE-1.1 | 411M | 504×504 | Yes | relative depth |
+| Model | Params | Resolution | Output |
+|---|---|---|---|
+| DA3METRIC-LARGE | 334M | 504×504 | metric depth |
+| DA3MONO-LARGE | 334M | 504×504 | relative depth |
+| DA3-SMALL | 34M | 504×504 | relative depth |
+| DA3-BASE | 135M | 504×504 | relative depth |
+| DA3-LARGE-1.1 | 411M | 504×504 | relative depth |
+| DA3-GIANT-1.1 | 1.15B | 504×504 | relative depth |
 
-> DA3-GIANT (1.15B) and DA3NESTED-* (composite) are omitted — impractical for real-time deployment.
+> DA3NESTED-* (composite) are omitted — not single-model pipelines.
 
 ### DA3METRIC-LARGE and DA3MONO-LARGE
 
@@ -92,13 +93,13 @@ Output  depth: [1, 1, 504, 504]  float32
 
 Metric depth formula (DA3METRIC-LARGE only): `depth_m = focal_px * raw_output / 300.0`
 
-### DA3-SMALL, DA3-BASE, DA3-LARGE-1.1
+### DA3-SMALL, DA3-BASE, DA3-LARGE-1.1, DA3-GIANT-1.1
 
 Apply the rope.py patches above, then:
 
 ```bash
 python /path/to/depth_anything_v3_deepstream/export/export.py \
-    --model-dir depth-anything/DA3-SMALL  # or DA3-BASE, DA3-LARGE-1.1 \
+    --model-dir depth-anything/DA3-SMALL  # or DA3-BASE, DA3-LARGE-1.1, DA3-GIANT-1.1 \
     --height 504 --width 504 \
     --output-dir /path/to/depth_anything_v3_deepstream/models/ \
     --opset 17

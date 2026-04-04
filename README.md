@@ -13,9 +13,16 @@ Real-time monocular depth estimation using [Depth Anything V3](https://github.co
 
 ## Benchmarks
 
-| Model | Mode | GPU | Resolution | FPS | Latency (ms) | GPU Mem |
-|-------|------|-----|------------|-----|--------------|---------|
-| DA3METRIC-LARGE (ViT-L) | FP16 | RTX 3090 | 504×504 | TBD | TBD | TBD |
+Measured on RTX 5070 Laptop GPU (8 GiB), DeepStream 8.0, TensorRT FP16, 504×504, batch size 1.
+
+| Model | Params | FPS | GPU Mem |
+|-------|--------|-----|---------|
+| DA3-SMALL | 34M | 30 | 522 MiB |
+| DA3-BASE | 135M | 30 | 744 MiB |
+| DA3-LARGE-1.1 | 411M | 30 | 1312 MiB |
+| DA3-GIANT-1.1 | 1.15B | 12 | 2898 MiB |
+| DA3METRIC-LARGE | 334M | 30 | 1208 MiB |
+| DA3MONO-LARGE | 334M | 30 | 1208 MiB |
 
 ## Installation
 
