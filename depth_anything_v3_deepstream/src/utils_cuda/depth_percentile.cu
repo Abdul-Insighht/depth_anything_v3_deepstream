@@ -37,7 +37,7 @@ __device__ __forceinline__ float atomicMaxFloat(float* addr, float value) {
   return __int_as_float(old);
 }
 
-// ─── colormap + RGB->YUV (same as depth.cu) ──────────────────────────────────
+// ─── colormap + RGB->YUV ──────────────────────────────────
 
 __device__ __forceinline__ uchar3 colormap_infernoish(float t) {
   const float3 c0 = make_float3(0.f,   0.f,   0.f);

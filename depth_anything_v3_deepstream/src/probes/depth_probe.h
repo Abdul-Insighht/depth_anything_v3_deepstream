@@ -4,7 +4,6 @@
 #include "config/app_config.h"
 #include "utils_cuda/depth_percentile.h"
 
-// Depth probe handler for Depth Anything V3.
 class DepthProbeHandler {
 public:
     DepthProbeHandler(const AppConfig& cfg)

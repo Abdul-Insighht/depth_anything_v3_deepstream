@@ -4,8 +4,6 @@
 #include "config/app_config.h"
 #include <string>
 
-// Builds the DeepStream pipeline for Depth Anything V3.
-// linear pipeline: source → muxer → nvinfer(DA V3) → display.
 class PipelineBuilder {
 public:
     PipelineBuilder(const AppConfig& cfg) : config(cfg) {}
@@ -21,7 +19,6 @@ private:
     std::string build_inference_and_sink();
 };
 
-// Static utility for attaching GStreamer pad probes to pipeline elements
 class PipelineProbeAttacher {
 public:
     static bool attach_probe_to_element(
